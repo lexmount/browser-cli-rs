@@ -230,6 +230,21 @@ impl Client {
         request: CreateSession,
         poll_timeout: Duration,
     ) -> Result<Session> {
+        let has_fake_arg = match request.chrome_args.as_deref() {
+            None | Some([]) => false,
+            Some([arg]) if arg == "--use-fake-device-for-media-stream" => true,
+            _ => return Err(Error::Config("unsupported Chrome arguments".into())),
+        };
+        if has_fake_arg && request.fake_media_devices == Some(false) {
+            return Err(Error::Config("conflicting fake media options".into()));
+        }
+        if (request.fake_media_devices == Some(true) || has_fake_arg)
+            && (request.browser_mode != "normal" || request.custom_image_id.is_some())
+        {
+            return Err(Error::Config(
+                "fake media devices require normal mode and a standard image".into(),
+            ));
+        }
         if request.enable_captcha == Some(true) && request.browser_mode != "normal" {
             return Err(Error::Config(
                 "automatic CAPTCHA handling requires normal browser mode".into(),
