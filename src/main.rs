@@ -171,6 +171,12 @@ struct CreateSessionArgs {
     /// Enable server-side CAPTCHA handling for this session (normal mode only).
     #[arg(long)]
     enable_captcha: bool,
+    /// Use simulated microphone and camera inputs (normal mode, standard image).
+    #[arg(long)]
+    fake_media_devices: bool,
+    /// Allowlisted Chrome switch. Use --chrome-arg=--use-fake-device-for-media-stream.
+    #[arg(long, require_equals = true, value_parser = ["--use-fake-device-for-media-stream"])]
+    chrome_arg: Option<String>,
     #[arg(long)]
     context_id: Option<String>,
     #[arg(long, default_value = "read_write")]
@@ -499,6 +505,8 @@ fn run_session(client: Client, command: SessionCommand) -> Result<Value> {
             let request = CreateSession {
                 browser_mode: args.browser_mode,
                 enable_captcha: args.enable_captcha.then_some(true),
+                fake_media_devices: args.fake_media_devices.then_some(true),
+                chrome_args: args.chrome_arg.map(|arg| vec![arg]),
                 context,
                 context_description: args.context_description,
                 weak_lock: args.weak_lock.then_some(true),

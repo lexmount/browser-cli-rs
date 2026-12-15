@@ -148,6 +148,10 @@ pub struct CreateSession {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub enable_captcha: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub fake_media_devices: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub chrome_args: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub context: Option<Value>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub extension_ids: Option<Vec<String>>,
@@ -174,6 +178,8 @@ impl Default for CreateSession {
         Self {
             browser_mode: "normal".into(),
             enable_captcha: None,
+            fake_media_devices: None,
+            chrome_args: None,
             context: None,
             extension_ids: None,
             proxy: None,
